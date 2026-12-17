@@ -1,0 +1,29 @@
+name: Canlı HTTPS ve SEO denetimi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Alan adı ve DNSSEC
+        run: |
+          dig +short visnebahcesi.com NS
+          dig +short visnebahcesi.com A
+          dig +short visnebahcesi.com AAAA
+          dig +short www.visnebahcesi.com CNAME
+          dig +short visnebahcesi.com DS
+      - name: Canlı site ve HTTPS
+        run: python3 scripts/check_live.py
+      - name: Denetim raporu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canli-guvenlik-raporu
+          path: live-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
