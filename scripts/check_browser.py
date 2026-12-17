@@ -72,6 +72,13 @@ def run(browser, width, height):
     expect(page.locator("#compare-status")).to_contain_text("En az iki farklı")
     expect(page.locator("#anaclar")).to_have_count(1)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Comparison horizontal overflow"
+    expect(page.locator("[data-variety] th a")).to_have_count(44)
+    visit("visne-profil-kutahya.html")
+    expect(page.locator("h1")).to_contain_text("Kütahya")
+    expect(page.locator("#teknik")).to_have_count(1)
+    visit("visne-uretim-bolgeleri.html")
+    expect(page.locator("main")).to_contain_text("75.566")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Production guide horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
