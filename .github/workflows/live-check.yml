@@ -1,6 +1,11 @@
 name: Canlı HTTPS ve SEO denetimi
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-check.yml'
+      - 'scripts/check_live.py'
 permissions:
   contents: read
 jobs:
@@ -23,7 +28,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: canli-guvenlik-raporu
+          name: canli-guvenlik-raporu-${{ github.run_attempt }}
           path: live-audit.json
           if-no-files-found: ignore
           retention-days: 14

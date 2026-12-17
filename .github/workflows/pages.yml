@@ -63,12 +63,13 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
       - name: Yayın paketinin API üzerinden erişimini doğrula
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 1 24); do
-            artifact_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --paginate --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' || true)
+            artifact_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --paginate --jq '.artifacts[] | select(.name == "github-pages-${{ github.run_attempt }}" and .expired == false) | .id' || true)
             if [ -n "$artifact_id" ]; then
               echo "Pages yayın paketi API üzerinden doğrulandı."
               exit 0
@@ -81,6 +82,8 @@ jobs:
       - name: Yayınla
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Canlı HTTPS ve SEO erişim kontrolü
         run: python3 scripts/check_live.py
@@ -88,7 +91,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v32-canli-denetim
+          name: v32-canli-denetim-${{ github.run_attempt }}
           path: live-audit.json
           if-no-files-found: ignore
           retention-days: 14
