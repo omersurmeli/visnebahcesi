@@ -120,6 +120,11 @@ def run(browser, width, height):
     expect(page.locator("[data-world-country]").nth(1)).to_contain_text("Türkiye")
     expect(page.locator("main")).to_contain_text("080921")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "World production page horizontal overflow"
+    for guide, fragment, phrase in [("visne-beslenme-saglik.html", "#besin", "50 kcal"), ("visne-isleme-makineleri.html", "#kapasite", "40 kg/saat"), ("visne-mini-tesis.html", "#model", "20 net çalışma günü"), ("visne-tarimsal-destekler.html", "#programlar", "103-5")]:
+        visit(guide)
+        expect(page.locator(fragment)).to_have_count(1)
+        expect(page.locator("main")).to_contain_text(phrase)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), guide + " horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
