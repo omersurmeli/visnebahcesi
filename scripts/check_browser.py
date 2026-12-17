@@ -94,6 +94,17 @@ def run(browser, width, height):
     page.locator("#eco-form button").click()
     expect(page.locator("#eco-cash")).to_have_text("88.000 TL")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Economics page horizontal overflow"
+    visit("visne-isleme-ekonomisi.html")
+    expect(page.locator("#proc-rows tr")).to_have_count(5)
+    expect(page.locator("#proc-row-jam td").nth(1)).to_have_text("122")
+    expect(page.locator("#proc-row-jam td").nth(2)).to_have_text("348")
+    expect(page.locator("#proc-row-jam td").nth(3)).to_have_text("0,2")
+    expect(page.locator("#proc-row-jam td").nth(5)).to_have_text("9.180")
+    expect(page.locator("#proc-row-jam td").nth(7)).to_have_text("25.620")
+    page.locator("#jam-unsold").fill("100")
+    page.locator("#proc-form button").click()
+    expect(page.locator("#proc-row-jam td").nth(8)).to_have_text("Hesaplanamaz")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Processing guide horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
