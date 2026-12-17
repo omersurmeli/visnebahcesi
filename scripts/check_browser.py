@@ -52,6 +52,16 @@ def run(browser, width, height):
         expect(image).to_be_visible()
         page.wait_for_function("(el) => el.complete && el.naturalWidth > 0", arg=image.element_handle())
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Home horizontal overflow"
+    visit("visne-cesitleri.html")
+    expect(page.locator("[data-variety]")).to_have_count(44)
+    page.locator("#variety-search").fill("Menemen")
+    expect(page.locator("#variety-count")).to_have_text("11 kayıt")
+    page.locator("#variety-search").fill("")
+    page.locator("#variety-region").select_option("dwarf")
+    expect(page.locator("#variety-count")).to_have_text("12 kayıt")
+    page.locator("#variety-search").fill("zzzz-no-match")
+    expect(page.locator("#variety-count")).to_have_text("0 kayıt")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Variety catalog horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
