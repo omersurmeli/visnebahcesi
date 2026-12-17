@@ -25,6 +25,8 @@ def run(browser, width, height):
     for file in sorted(SITE.glob("*.html")):
         visit(file.name)
         expect(page.locator("h1")).to_have_count(1)
+        assert page.locator("meta[http-equiv=\"Content-Security-Policy\"]").count() == 1, file.name
+        assert page.evaluate("""() => Array.from(document.querySelectorAll(\'a[target="_blank"]\')).every(a => a.relList.contains("noopener"))"""), file.name
         assert page.evaluate("document.querySelector('script[src=\"script.js\"]') !== null"), file.name
         # Light article headers must not retain the legacy dark overlay.
         cover = page.locator(".v28-article-hero")
@@ -41,7 +43,8 @@ def run(browser, width, height):
     visit("index.html")
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
-    expect(page.locator(".site-footer-v3 a")).to_have_count(28)
+    expect(page.locator(".site-footer-v3 a")).to_have_count(29)
+    expect(page.locator(".site-footer-v3 a[href=\"gizlilik.html\"]")).to_have_count(1)
     expect(page.locator("#rehberler .topic-card")).to_have_count(10)
     expect(page.locator("#site-nav a[href='visne-cesitleri.html']")).to_have_count(1)
     visit("arastirma-merkezi.html")

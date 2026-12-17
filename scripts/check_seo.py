@@ -102,6 +102,8 @@ def main():
         p.feed(file.read_text(encoding="utf-8"))
         p.close()
         parsed[file.name] = p
+    titles = {}
+    descriptions = {}
     for file in pages:
         p = parsed[file.name]
         expected = BASE if file.name == "index.html" else BASE + file.name
@@ -115,7 +117,15 @@ def main():
             bad("missing Turkish html language")
         if not p.title.strip() or p.h1s != 1:
             bad("missing title or exactly one H1")
+        title_key = " ".join(p.title.split()).casefold()
         description = p.meta.get("description", "")
+        desc_key = " ".join(description.split()).casefold()
+        if title_key in titles:
+            print("SEO REVIEW: duplicate title", titles[title_key], file.name)
+        if desc_key in descriptions:
+            print("SEO REVIEW: duplicate description", descriptions[desc_key], file.name)
+        titles[title_key] = file.name
+        descriptions[desc_key] = file.name
         if not (80 <= len(description) <= 175):
             bad("meta description absent/too short/too long: " + str(len(description)))
         if p.canonical != expected or p.meta.get("og:url") != expected:

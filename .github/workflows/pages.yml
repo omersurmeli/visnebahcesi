@@ -24,10 +24,14 @@ jobs:
     steps:
       - name: Kaynak kodunu al
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: SEO bütünlük kontrolü
         run: python3 scripts/check_seo.py
       - name: Yalnız yayın dosyalarını hazırla
         run: python3 scripts/build_public.py
+      - name: Yayın paketi güvenlik denetimi
+        run: python3 scripts/check_security.py
       - name: Chromium test ortamı
         run: |
           python3 -m pip install playwright==1.56.0
@@ -72,3 +76,15 @@ jobs:
       - name: Yayınla
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Canlı HTTPS ve SEO erişim kontrolü
+        continue-on-error: true
+        run: python3 scripts/check_live.py
+      - name: Canlı denetim raporu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v32-canli-denetim
+          path: live-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
