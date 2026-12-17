@@ -105,6 +105,16 @@ def run(browser, width, height):
     page.locator("#proc-form button").click()
     expect(page.locator("#proc-row-jam td").nth(8)).to_have_text("Hesaplanamaz")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Processing guide horizontal overflow"
+    visit("visne-alicilari.html")
+    expect(page.locator("[data-buyer]")).to_have_count(7)
+    expect(page.locator("#buyer-rows tr")).to_have_count(2)
+    expect(page.locator("#buyer-row-a td").nth(4)).to_have_text("132.300")
+    expect(page.locator("#buyer-row-a td").nth(5)).to_have_text("44,1")
+    expect(page.locator("#buyer-row-b td").nth(4)).to_have_text("127.450")
+    page.locator("#buy-a-reject").fill("100")
+    page.locator("#buyer-form button").click()
+    expect(page.locator("#buyer-row-a td").nth(4)).to_have_text("-4.500")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Buyer guide horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
