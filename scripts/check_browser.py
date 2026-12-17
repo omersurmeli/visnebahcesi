@@ -115,6 +115,11 @@ def run(browser, width, height):
     page.locator("#buyer-form button").click()
     expect(page.locator("#buyer-row-a td").nth(4)).to_have_text("-4.500")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Buyer guide horizontal overflow"
+    visit("dunya-visne-uretimi.html")
+    expect(page.locator("[data-world-country]")).to_have_count(10)
+    expect(page.locator("[data-world-country]").nth(1)).to_contain_text("Türkiye")
+    expect(page.locator("main")).to_contain_text("080921")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "World production page horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
