@@ -62,6 +62,16 @@ def run(browser, width, height):
     page.locator("#variety-search").fill("zzzz-no-match")
     expect(page.locator("#variety-count")).to_have_text("0 kayıt")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Variety catalog horizontal overflow"
+    expect(page.locator("#compare-result .compare-card")).to_have_count(2)
+    page.locator("#compare-c").select_option("cesit-cupid")
+    expect(page.locator("#compare-result .compare-card")).to_have_count(3)
+    expect(page.locator("#compare-result")).to_contain_text("Cupid")
+    page.locator("#compare-b").select_option("cesit-kutahya")
+    expect(page.locator("#compare-result .compare-card")).to_have_count(2)
+    page.locator("#compare-c").select_option("")
+    expect(page.locator("#compare-status")).to_contain_text("En az iki farklı")
+    expect(page.locator("#anaclar")).to_have_count(1)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Comparison horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
