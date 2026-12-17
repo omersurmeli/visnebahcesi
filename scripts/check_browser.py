@@ -79,6 +79,21 @@ def run(browser, width, height):
     visit("visne-uretim-bolgeleri.html")
     expect(page.locator("main")).to_contain_text("75.566")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Production guide horizontal overflow"
+    visit("visne-ekonomisi.html")
+    expect(page.locator("#eco-saleable")).to_have_text("3.600 kg")
+    expect(page.locator("#eco-revenue")).to_have_text("180.000 TL")
+    expect(page.locator("#eco-cash")).to_have_text("88.000 TL")
+    expect(page.locator("#eco-economic")).to_have_text("78.000 TL")
+    expect(page.locator("#eco-breakeven")).to_have_text("25,56 TL/kg")
+    expect(page.locator("#eco-years tr")).to_have_count(11)
+    page.locator("#eco-loss").fill("100")
+    page.locator("#eco-form button").click()
+    expect(page.locator("#eco-breakeven")).to_have_text("Hesaplanamaz")
+    expect(page.locator("#eco-beyield")).to_have_text("Sonlu eşik yok")
+    page.locator("#eco-loss").fill("10")
+    page.locator("#eco-form button").click()
+    expect(page.locator("#eco-cash")).to_have_text("88.000 TL")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Economics page horizontal overflow"
     visit("budama.html")
     expect(page.locator(".v28-article-figure img")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Article horizontal overflow"
