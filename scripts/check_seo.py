@@ -47,6 +47,13 @@ class Page(HTMLParser):
             key = "src" if tag in ("img", "script") else "href"
             if a.get(key):
                 self.refs.append((tag, a[key]))
+        # Responsive images and their preloads must also point to existing assets.
+        for field in ("srcset", "imagesrcset"):
+            if tag in ("img", "source", "link") and a.get(field):
+                for candidate in a[field].split(","):
+                    parts = candidate.strip().split()
+                    if parts:
+                        self.refs.append((tag, parts[0]))
         if tag == "script" and a.get("type", "").lower() == "application/ld+json":
             self.in_jsonld = True
             self.parts = []
