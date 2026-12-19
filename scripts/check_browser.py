@@ -41,6 +41,10 @@ def run(browser, width, height):
                     h1.color === 'rgb(36, 60, 44)';
             }"""), f"Article cover contrast regression: {file.name}"
     visit("index.html")
+    hero = page.locator(".v28-hero-img")
+    page.wait_for_function("(el) => el.complete && el.naturalWidth > 0", arg=hero.element_handle())
+    assert hero.evaluate("(el) => /visne-bahcesi-hero-(400|800|1200)\\.webp$/.test(el.currentSrc)"), "Responsive hero image not selected"
+    assert page.evaluate("!performance.getEntriesByType('resource').some(e => e.name.includes('visne-bahcesi-hero.png'))"), "Legacy full-size hero requested"
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
     expect(page.locator(".site-footer-v3 a")).to_have_count(29)
