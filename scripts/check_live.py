@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Low-volume post-deployment HTTPS, headers and public SEO reachability check."""
 import ssl, urllib.request, urllib.error, json, time, sys, xml.etree.ElementTree as ET
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 BASE="https://visnebahcesi.com"
 headers=("strict-transport-security","content-security-policy","x-frame-options","x-content-type-options","referrer-policy","permissions-policy")
 report={}
@@ -19,11 +19,43 @@ for path in ("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik
             report[path]=entry
     except Exception as e:
         report[path]={"error":str(e)}
-try:
-    with urllib.request.urlopen("http://visnebahcesi.com/",timeout=15) as r:
-        report["http_redirect"]={"final":r.url,"https":urlparse(r.url).scheme=="https"}
-except Exception as e:
-    report["http_redirect"]={"error":str(e)}
+# Test the HTTP response itself before following the redirect. Use the same
+# transparent health-check user agent as the HTTPS requests above.
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+def check_http_redirect():
+    url="http://visnebahcesi.com/"
+    opener=urllib.request.build_opener(NoRedirect())
+    req=urllib.request.Request(url, headers={"User-Agent": "VisneBahcesi-Public-Healthcheck/1.0"})
+    result={"https": False}
+    try:
+        try:
+            response=opener.open(req, timeout=15)
+        except urllib.error.HTTPError as exc:
+            # urllib raises HTTPError for redirects when automatic following is disabled.
+            response=exc
+        with response as r:
+            status=r.code
+            location=r.headers.get("Location")
+            result.update({"redirect_status":status, "location":location})
+        if status not in (301, 302, 303, 307, 308) or not location:
+            result["error"]=f"Expected HTTP redirect; received {status}"
+            return result
+        target=urljoin(url,location)
+        parsed=urlparse(target)
+        if parsed.scheme!="https" or parsed.hostname not in ("visnebahcesi.com","www.visnebahcesi.com"):
+            result["error"]="HTTP redirect does not point to the site's HTTPS address"
+            return result
+        with urllib.request.urlopen(urllib.request.Request(target,headers={"User-Agent":"VisneBahcesi-Public-Healthcheck/1.0"}),timeout=15,context=ssl.create_default_context()) as r:
+            final=urlparse(r.url)
+            result.update({"status":r.status,"final":r.url,"https":final.scheme=="https" and final.hostname in ("visnebahcesi.com","www.visnebahcesi.com")})
+    except Exception as exc:
+        result["error"]=str(exc)
+    return result
+
+report["http_redirect"]=check_http_redirect()
 print(json.dumps(report,ensure_ascii=False,indent=2))
 ok=all(v.get("https") and v.get("status",200)==200 for v in report.values())
 missing=[h for h in headers if not report.get("/",{}).get("headers",{}).get(h)]
