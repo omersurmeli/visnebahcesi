@@ -1,0 +1,62 @@
+name: Günlük site yedeği ve geri yükleme testi
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-backup.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-backup.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-backup-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backup-restore-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Kaynak yedeğini oluştur ve temiz dizine geri yükle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          git archive --format=tar.gz --prefix=source/ HEAD > backup/source.tar.gz
+          printf 'commit=%s\ncreated_utc=%s\n' "$(git rev-parse HEAD)" "$(date -u +%FT%TZ)" > backup/manifest.txt
+          restore="$(mktemp -d)"
+          tar -xzf backup/source.tar.gz -C "$restore"
+          cd "$restore/source"
+          python3 scripts/check_seo.py
+          python3 scripts/build_public.py
+          python3 scripts/check_security.py
+          tar -czf "$GITHUB_WORKSPACE/backup/published-site.tar.gz" -C _site .
+          mkdir "$restore/published"
+          tar -xzf "$GITHUB_WORKSPACE/backup/published-site.tar.gz" -C "$restore/published"
+          diff -qr _site "$restore/published"
+          test -s "$restore/published/index.html"
+          test -s "$restore/published/robots.txt"
+          test -s "$restore/published/sitemap.xml"
+          cd "$GITHUB_WORKSPACE/backup"
+          sha256sum source.tar.gz published-site.tar.gz manifest.txt > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Doğrulanmış yedeği sakla
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visnebahcesi-yedek-${{ github.run_id }}-${{ github.run_attempt }}
+          path: backup/
+          if-no-files-found: error
+          retention-days: 30
