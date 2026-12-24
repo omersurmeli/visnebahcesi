@@ -1,0 +1,98 @@
+/* Home page: the key producer tasks are prominent on every screen. */
+.site-header .home-header-actions{display:none}
+/* On the home page, keep contact and return-to-top actions in the content
+   instead of placing floating controls over search results and cards. */
+body:has(#anasayfa) .whatsapp-fab,body:has(#anasayfa) .back-to-top{display:none}
+.home-footer-actions{display:flex;flex:1 0 100%;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin:14px 0}
+.home-footer-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 14px;border:1px solid currentColor;border-radius:9px;font-weight:650;font-size:.88rem}
+.home-footer-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#anasayfa #site-search,#anasayfa #bugun-bahcede,#anasayfa #hava-durumu{scroll-margin-top:92px}
+#anasayfa .hero{align-items:stretch}
+#anasayfa .hero-copy{padding-top:28px;padding-bottom:24px}
+#anasayfa .hero h1{max-width:100%}
+#anasayfa .hero-text{max-width:55ch}
+#anasayfa .hero-visual.hero-photo{min-height:390px}
+#anasayfa .hero-visual.hero-photo::after{display:none}
+#anasayfa .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#anasayfa .hero-stats dd{line-height:1.3}
+#anasayfa .home-quick-links.section{padding-top:18px}
+#anasayfa .home-quick-links a{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:88px;padding:13px 28px 13px 15px;gap:4px;border-color:#d7e0d5;background:#fff}
+#anasayfa .home-quick-links a::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.5rem;font-weight:600;color:var(--cherry)}
+#anasayfa .home-quick-links a:hover{border-color:var(--green);background:#f5f8f2}
+#anasayfa .home-quick-links strong{font-size:1rem;color:var(--green);line-height:1.25}
+#anasayfa .home-quick-links small{font-size:.79rem;color:var(--muted)}
+#anasayfa .v3-daily-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+#anasayfa .today-planner{border-top:4px solid var(--green)}
+#anasayfa .weather-section{border-top:4px solid #aebea8}
+#anasayfa .today-planner-head h2,#anasayfa .weather-head h2{line-height:1.15}
+#anasayfa .today-planner-head .eyebrow{line-height:1.5;letter-spacing:.075em}
+#anasayfa .today-planner-head .eyebrow time{text-transform:none;letter-spacing:0}
+#anasayfa .today-planner-head .stage-select select{font-size:1rem;border-radius:9px}
+#anasayfa .today-priorities li{line-height:1.5}
+#anasayfa .today-actions a{padding:10px 0;min-height:44px;display:flex;align-items:center}
+#anasayfa .weather-advice,#anasayfa .today-weather-line{line-height:1.5}
+#anasayfa .topic-card{border-top:3px solid #d3e0d1}
+#anasayfa .topic-card h3{margin:0 0 6px}
+#anasayfa .topic-card p{margin-bottom:10px}
+#anasayfa .topic-more{border-top:1px solid #e5e8e1;padding-top:7px}
+#anasayfa a:focus-visible,.home-header-actions a:focus-visible{outline:3px solid #306c49;outline-offset:3px}
+@media(max-width:1100px){
+  .site-header .home-header-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+  .home-header-actions .home-search-shortcut{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:56px;padding:0 12px;border-radius:9px;background:#f0f4ec;color:#294d35;border:1px solid #d1ddce;font-weight:700;font-size:.88rem}
+  .home-header-actions .menu-button{flex:0 0 44px}
+}
+@media(max-width:850px){
+  #anasayfa .hero h1{max-width:20ch}
+  #anasayfa .hero-visual.hero-photo{min-height:0;aspect-ratio:16/8}
+  #anasayfa .hero-copy{padding-top:14px;padding-bottom:5px}
+  #anasayfa .v3-daily-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:540px){
+  .site-header:has(.home-header-actions){height:64px;padding-inline:14px;gap:8px}
+  .site-header:has(.home-header-actions) #site-nav{top:64px;max-height:calc(100dvh - 64px)}
+  .site-header:has(.home-header-actions) .brand-logo{width:36px;height:36px}
+  .site-header:has(.home-header-actions) .brand-text strong{font-size:1.05rem}
+  .site-header:has(.home-header-actions) .brand-text small{font-size:.51rem}
+  #anasayfa #site-search,#anasayfa #bugun-bahcede,#anasayfa #hava-durumu{scroll-margin-top:76px}
+  #anasayfa .hero{margin-top:10px;padding-inline:16px;gap:12px}
+  #anasayfa .hero-copy{padding:8px 0 0}
+  #anasayfa .hero .eyebrow{margin-bottom:9px}
+  #anasayfa .hero h1{font-size:clamp(1.95rem,7.6vw,2.65rem);line-height:1.1;letter-spacing:-.035em;max-width:none}
+  #anasayfa .hero-text{margin:10px 0 14px;font-size:.95rem;line-height:1.52}
+  #anasayfa .hero .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #anasayfa .hero .hero-actions .button{padding:8px 10px;min-height:48px;font-size:.87rem;line-height:1.25}
+  #anasayfa .hero-stats{margin:14px 0 0;padding-top:12px;gap:9px}
+  #anasayfa .hero-stats dt{font-size:1.18rem;line-height:1.15}
+  #anasayfa .hero-stats dd{font-size:.71rem;margin-top:4px}
+  #anasayfa .hero-visual.hero-photo{aspect-ratio:16/6.8;border-radius:14px}
+  #anasayfa .hero-visual .v28-hero-img{object-position:center 48%}
+  #anasayfa .site-search-panel{width:calc(100% - 32px);margin-top:14px;padding:14px}
+  #anasayfa .site-search-panel h2{font-size:1.45rem}
+  #anasayfa .site-search-field input{min-height:46px}
+  #anasayfa .site-search-suggestions{gap:6px}
+  #anasayfa .site-search-suggestions button{min-height:38px}
+  #anasayfa .home-quick-links.section{padding:14px 16px 8px;gap:8px}
+  #anasayfa .home-quick-links a{min-height:76px;padding:11px 25px 11px 11px}
+  #anasayfa .home-quick-links a::after{right:9px}
+  #anasayfa .home-quick-links strong{font-size:.91rem}
+  #anasayfa .home-quick-links small{font-size:.75rem}
+  #anasayfa .v3-daily-grid{padding:0 16px;margin-top:14px}
+  #anasayfa .v3-daily-grid>.today-planner,#anasayfa .v3-daily-grid>.weather-section{padding:15px}
+  #anasayfa .today-planner-head h2,#anasayfa .weather-head h2{font-size:1.58rem}
+  #anasayfa .today-priorities{padding:16px}
+  #anasayfa .today-priorities li{font-size:.91rem}
+  #anasayfa .weather-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+  #anasayfa .weather-refresh{min-width:44px;min-height:44px;justify-content:center;padding:0;font-size:1.2rem}
+  #anasayfa .weather-refresh span{display:none}
+  #anasayfa .topic-card{padding:14px}
+  #anasayfa .topic-card h3{font-size:1.13rem;line-height:1.25}
+  #anasayfa .topic-card p{font-size:.85rem}
+}
+@media(max-width:350px){
+  .site-header:has(.home-header-actions){padding-inline:10px}
+  .site-header:has(.home-header-actions) .brand{gap:6px}
+  .site-header:has(.home-header-actions) .brand-text strong{font-size:.98rem}
+  .home-header-actions .home-search-shortcut{min-width:48px;padding-inline:9px}
+  .site-header .home-header-actions{gap:4px}
+  #anasayfa .home-quick-links a{padding-left:9px}
+}

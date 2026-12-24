@@ -3,7 +3,18 @@ if(navigation&&!navigation.querySelector('a[href="bahcem.html"]')){const orchard
 if(navigation&&!navigation.querySelector('a[href="arastirma-merkezi.html"]')){const researchLink=document.createElement('a');researchLink.href='arastirma-merkezi.html';researchLink.textContent='Araştırma';const calendar=navigation.querySelector('a[href="takvim.html"]');navigation.insertBefore(researchLink,calendar||null)}
 if(navigation){const guides=navigation.querySelector('a[href="/#rehberler"]');if(guides){guides.textContent='Konular';if(!navigation.querySelector('a[href="visne-cesitleri.html"]')){const a=document.createElement('a');a.href='visne-cesitleri.html';a.textContent='Çeşitler';guides.after(a)}}for(const a of navigation.querySelectorAll('a')){const url=new URL(a.href,location.href);if(url.pathname===location.pathname&&!url.hash)a.setAttribute('aria-current','page')}}
 if(menuButton&&navigation){menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')==='true';menuButton.setAttribute('aria-expanded',String(!open));navigation.classList.toggle('open',!open)});navigation.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{navigation.classList.remove('open');menuButton.setAttribute('aria-expanded','false')}))}
+const homeSearchShortcut=document.querySelector('.home-search-shortcut');
+if(homeSearchShortcut&&menuButton&&navigation)homeSearchShortcut.addEventListener('click',()=>{navigation.classList.remove('open');menuButton.setAttribute('aria-expanded','false')});
 const year=document.querySelector('#year');if(year)year.textContent=new Date().getFullYear();
+// The orchard is in Türkiye; the calendar date should not depend on the visitor's timezone.
+const orchardDate=document.querySelector('#today-local-date');
+if(orchardDate){
+  const now=new Date(),zone='Europe/Istanbul';
+  const dateParts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(part=>[part.type,part.value]));
+  orchardDate.dateTime=dateParts.year+'-'+dateParts.month+'-'+dateParts.day;
+  orchardDate.textContent=new Intl.DateTimeFormat('tr-TR',{timeZone:zone,day:'numeric',month:'long',weekday:'long'}).format(now);
+}
+
 
 const monthData=[['Ocak','Don, kar yükü ve kırık dalları kontrol edin.'],['Şubat','Budama planını don riskine göre hazırlayın.'],['Mart','Tomurcuk gelişimi ve drenajı izleyin.'],['Nisan','Çiçeklenme, geç don ve arı faaliyetini takip edin.'],['Mayıs','Meyve tutumu, sürgün ve yaprakları kaydedin.'],['Haziran','Su stresi, meyve gelişimi ve zararlı riskini izleyin.'],['Temmuz','Olgunluk, hasat ve hızlı gölgelemeyi planlayın.'],['Ağustos','Hasat sonrası ağaç sağlığını kontrol edin.'],['Eylül','Toprak-yaprak analizi ve sonbahar bakımını planlayın.'],['Ekim','Yaprak dökümü, hijyen ve organik madde planını yapın.'],['Kasım','Drenajı, fidan ihtiyacını ve hastalıklı materyali yönetin.'],['Aralık','Sezon kayıtlarını, ekipmanı ve yeni yıl bütçesini gözden geçirin.']];
 const monthIndex=Number(new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'Europe/Istanbul'}).format(new Date()))-1,monthLabel=document.querySelector('#current-month-label'),monthTask=document.querySelector('#current-month-task');if(monthLabel)monthLabel.textContent=`${monthData[monthIndex][0]} ayında bahçede`;if(monthTask)monthTask.textContent=monthData[monthIndex][1];
@@ -129,3 +140,4 @@ const groups=[["Vişne ve yetiştiricilik",[["Çeşit ansiklopedisi","visne-cesi
 const nav=document.createElement("nav");nav.className="site-footer-v3";nav.setAttribute("aria-label","Alt menü");
 for(const [title,links] of groups){const section=document.createElement("div"),heading=document.createElement("h2");heading.textContent=title;section.append(heading);for(const [label,href] of links){const a=document.createElement("a");a.href=href;a.textContent=label;section.append(a);}nav.append(section);}footer.append(nav);
 })();
+
