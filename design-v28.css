@@ -99,3 +99,7 @@ footer:has(.site-footer-v3){flex-wrap:wrap;align-items:center}
 @media(max-width:360px){.vb-social-links{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.vb-social-link{transition:none}}
 @media print{.vb-social-panel,.vb-footer-social{display:none}}
+
+body.vb-footer-visible .whatsapp-fab,body.vb-footer-visible .back-to-top{display:none!important}
+.vb-footer-top{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;font:600 .85rem/1.3 var(--sans);cursor:pointer}
+.vb-footer-top:hover{background:#ffffff20}.vb-footer-top:focus-visible{outline:2px solid white;outline-offset:3px}

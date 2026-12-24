@@ -111,6 +111,13 @@ def run(browser, width, height):
     visit("iletisim.html")
     assert_social_links(".vb-social-links")
     expect(page.locator("#producer-contact-form")).to_be_visible()
+    page.locator(".vb-footer-social").scroll_into_view_if_needed()
+    expect(page.locator("body")).to_have_class(__import__("re").compile(r"\bvb-footer-visible\b"))
+    expect(page.locator(".back-to-top")).to_be_hidden()
+    expect(page.locator(".vb-footer-top")).to_be_visible()
+    page.locator(".vb-footer-top").click()
+    page.wait_for_function("window.scrollY <= 2")
+    expect(page.locator("body")).not_to_have_class(__import__("re").compile(r"\bvb-footer-visible\b"))
     if width == 390:
         page.set_viewport_size({"width": 320, "height": 720})
         assert_social_links(".vb-social-links")

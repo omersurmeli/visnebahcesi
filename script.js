@@ -143,5 +143,13 @@ const socialLinks=[["YouTube","https://www.youtube.com/@visnebahcesitv"],["Insta
 for(const [label,href] of socialLinks){const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;a.setAttribute("aria-label",label+" (yeni sekme)");social.append(a);}footer.append(social);
 const nav=document.createElement("nav");nav.className="site-footer-v3";nav.setAttribute("aria-label","Alt menü");
 for(const [title,links] of groups){const section=document.createElement("div"),heading=document.createElement("h2");heading.textContent=title;section.append(heading);for(const [label,href] of links){const a=document.createElement("a");a.href=href;a.textContent=label;section.append(a);}nav.append(section);}footer.append(nav);
+// Hide floating controls while the footer is visible; keep an inline return action.
+if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries){document.body.classList.toggle("vb-footer-visible",entry.isIntersecting);}});
+  observer.observe(footer);
+  if(!footer.querySelector('.home-footer-actions a[href="#anasayfa"]')){
+    const top=document.createElement("button");top.type="button";top.className="vb-footer-top";top.textContent="Sayfanın başına dön ↑";top.addEventListener("click",()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));footer.append(top);
+  }
+}
 })();
 
