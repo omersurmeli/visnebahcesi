@@ -5,7 +5,8 @@ from urllib.parse import urlparse, urljoin
 BASE="https://visnebahcesi.com"
 headers=("strict-transport-security","content-security-policy","x-frame-options","x-content-type-options","referrer-policy","permissions-policy")
 report={}
-for path in ("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik.html"):
+social_urls = ["https://www.youtube.com/@visnebahcesitv","https://www.instagram.com/visnebahcesitv/","https://www.facebook.com/1445078068697876/","https://www.tiktok.com/@visnebahcesitv"]
+for path in ("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik.html","/iletisim.html"):
     url=BASE+path
     try:
         with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"VisneBahcesi-Public-Healthcheck/1.0"}),timeout=15,context=ssl.create_default_context()) as r:
@@ -14,6 +15,8 @@ for path in ("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik
             if path=="/":
                 entry["headers"]={h:r.headers.get(h) for h in headers}
                 entry["meta_csp"]=b'http-equiv="Content-Security-Policy"' in data
+            if path in ("/","/iletisim.html"):
+                entry["social_links_present"]=all(('href="'+url+'"').encode("utf-8") in data for url in social_urls)
             if path=="/sitemap.xml":
                 entry["urls"]=len(ET.fromstring(data).findall(".//{*}loc"))
             report[path]=entry
@@ -57,7 +60,7 @@ def check_http_redirect():
 
 report["http_redirect"]=check_http_redirect()
 print(json.dumps(report,ensure_ascii=False,indent=2))
-ok=all(v.get("https") and v.get("status",200)==200 for v in report.values())
+ok=all(v.get("https") and v.get("status",200)==200 and v.get("social_links_present",True) for v in report.values())
 missing=[h for h in headers if not report.get("/",{}).get("headers",{}).get(h)]
 report["summary"]={"https_and_reachability_pass":ok,"missing_http_security_headers":missing,"html_csp_present":report.get("/",{}).get("meta_csp",False)}
 with open("live-audit.json","w",encoding="utf-8") as f:
@@ -65,7 +68,7 @@ with open("live-audit.json","w",encoding="utf-8") as f:
 print("HTTPS and reachability:", "PASS" if ok else "FAIL")
 print("Missing HTTP security headers:", ", ".join(missing) or "none")
 if not ok:
-    print("::error::Canlı erişim veya zorunlu HTTPS yönlendirmesi başarısız; dağıtım sonucu ile güvenlik denetimini ayrı değerlendirin.")
+    print("::error::Canlı erişim, sosyal bağlantılar veya zorunlu HTTPS yönlendirmesi başarısız; dağıtım sonucu ile güvenlik denetimini ayrı değerlendirin.")
 if missing:
     print("::warning::Eksik HTTP güvenlik başlıkları: "+", ".join(missing))
 sys.exit(0 if ok else 1)
