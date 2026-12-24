@@ -60,6 +60,29 @@ def run(browser, width, height):
     page.locator("[data-search-clear]").click()
     expect(query).to_have_value("")
     expect(page.locator("[data-search-results]")).to_be_hidden()
+    # A direct search link is available in the hero; section order also matches keyboard order.
+    expect(page.locator('.hero-actions a[href="#site-search"]')).to_be_visible()
+    expect(page.locator(".v3-daily-grid > section").first).to_have_attribute("id", "bugun-bahcede")
+    assert page.locator("#today-local-date").get_attribute("datetime").count("-") == 2
+    assert page.locator("#today-local-date").inner_text() != "Bugün"
+    assert page.locator(".home-quick-links a > span").count() == 0
+    assert page.locator(".topic-card .topic-number").count() == 0
+    if width <= 1100:
+        shortcut = page.locator(".home-search-shortcut")
+        expect(shortcut).to_be_visible()
+        page.locator(".menu-button").click()
+        expect(page.locator("#site-nav")).to_have_class(__import__("re").compile(r"\bopen\b"))
+        shortcut.click()
+        expect(page.locator(".menu-button")).to_have_attribute("aria-expanded", "false")
+        page.wait_for_function("location.hash === '#site-search' && document.querySelector('#site-search').getBoundingClientRect().top >= 0 && document.querySelector('#site-search').getBoundingClientRect().top < 200")
+        expect(page.locator("#site-search-input")).to_be_visible()
+        if width == 390:
+            page.set_viewport_size({"width": 320, "height": 720})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "320px home overflow"
+            assert page.locator(".home-search-shortcut").evaluate("(el)=>el.getBoundingClientRect().right<=innerWidth"), "Small-screen search shortcut overflow"
+            page.set_viewport_size({"width": width, "height": height})
+    else:
+        expect(page.locator(".home-search-shortcut")).to_be_hidden()
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
     expect(page.locator(".site-footer-v3 a")).to_have_count(29)
@@ -257,4 +280,5 @@ try:
         browser.close()
 finally:
     server.shutdown()
+
 
