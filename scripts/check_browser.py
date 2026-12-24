@@ -22,12 +22,23 @@ def run(browser, width, height):
     def visit(name):
         response = page.goto(base + "/" + name, wait_until="load")
         assert response and response.ok, name
+    social_urls = ["https://www.youtube.com/@visnebahcesitv","https://www.instagram.com/visnebahcesitv/","https://www.facebook.com/1445078068697876/","https://www.tiktok.com/@visnebahcesitv"]
+    def assert_social_links(selector):
+        nav = page.locator(selector)
+        expect(nav).to_have_count(1)
+        expect(nav.locator("a")).to_have_count(4)
+        actual = nav.locator("a").evaluate_all("(links)=>links.map(a=>a.href)")
+        assert actual == social_urls, f"Social destinations mismatch: {selector} {actual}"
+        assert nav.locator("a").evaluate_all("""links=>links.every(a=>a.target==='_blank'&&a.relList.contains('noopener')&&a.relList.contains('noreferrer')&&a.getBoundingClientRect().height>=44)"""), f"Social link accessibility/security: {selector}"
+        assert nav.evaluate("el=>el.scrollWidth <= el.clientWidth + 2"), f"Social links overflow: {selector}"
     for file in sorted(SITE.glob("*.html")):
         visit(file.name)
         expect(page.locator("h1")).to_have_count(1)
         assert page.locator("meta[http-equiv=\"Content-Security-Policy\"]").count() == 1, file.name
         assert page.evaluate("""() => Array.from(document.querySelectorAll(\'a[target="_blank"]\')).every(a => a.relList.contains("noopener"))"""), file.name
         assert page.evaluate("document.querySelector('script[src=\"script.js\"]') !== null"), file.name
+        if page.locator("footer").count():
+            assert_social_links(".vb-footer-social")
         # Light article headers must not retain the legacy dark overlay.
         cover = page.locator(".v28-article-hero")
         if cover.count():
@@ -88,12 +99,22 @@ def run(browser, width, height):
     expect(page.locator(".back-to-top")).to_be_hidden()
     expect(page.locator('.today-actions a[href="iletisim.html"]')).to_be_visible()
     expect(page.locator('.home-footer-actions a[href="#anasayfa"]')).to_have_count(1)
+    assert_social_links(".vb-social-links")
+    assert page.evaluate("""urls => JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].find(x=>x['@type']==='Organization').sameAs.join('|')===urls.join('|')""", social_urls), "Organization social links mismatch"
+    assert page.evaluate(r"""() => !performance.getEntriesByType('resource').some(e=>/https:\/\/(www\.)?(youtube|instagram|facebook|tiktok)\.com\//.test(e.name))"""), "Social embeds or tracking requests"
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
     expect(page.locator(".site-footer-v3 a")).to_have_count(29)
     expect(page.locator(".site-footer-v3 a[href=\"gizlilik.html\"]")).to_have_count(1)
     expect(page.locator("#rehberler .topic-card")).to_have_count(10)
     expect(page.locator("#site-nav a[href='visne-cesitleri.html']")).to_have_count(1)
+    visit("iletisim.html")
+    assert_social_links(".vb-social-links")
+    expect(page.locator("#producer-contact-form")).to_be_visible()
+    if width == 390:
+        page.set_viewport_size({"width": 320, "height": 720})
+        assert_social_links(".vb-social-links")
+        page.set_viewport_size({"width": width, "height": height})
     visit("arastirma-merkezi.html")
     page.locator('[data-search-query="budama"]').click()
     expect(page.locator('[data-search-results] a[href="budama.html"]')).to_be_visible()
