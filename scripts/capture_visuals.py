@@ -28,6 +28,7 @@ def capture(browser, label, width, height):
         ("daily", "index.html", ".v3-daily-grid"),
         ("social", "index.html", "#visne-bahcesi-tv"),
         ("contact-social", "iletisim.html", "#visne-bahcesi-tv"),
+        ("videos", "videolar.html", None),
         ("guides", "index.html", "#rehberler"),
         ("article", "budama.html", None),
         ("research", "arastirma-merkezi.html", None),

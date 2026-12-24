@@ -16,7 +16,8 @@
     "visne-alicilari.html": "satis pazar alici",
     "haftalik-visne-bakim-programi.html": "hafta 2027 plan takvim",
     "takvim.html": "aylik plan takvim",
-    "guncel.html": "hava durumu don uyari guncel"
+    "guncel.html": "hava durumu don uyari guncel",
+    "videolar.html": "video shorts youtube visne bahcesi tv kis bakimi 3 kontrol"
   };
   const wordMatch = (words, term) => words.some(word => word === term || (term.length >= 4 && word.startsWith(term)));
   function findPages(index, query) {

@@ -86,7 +86,7 @@ jobs:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Canlı HTTPS ve SEO erişim kontrolü
-        run: python3 scripts/check_live.py
+        run: python3 scripts/check_live.py --expect-video-library
       - name: Canlı denetim raporu
         if: always()
         uses: actions/upload-artifact@v4

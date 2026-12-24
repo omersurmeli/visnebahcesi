@@ -37,8 +37,11 @@ def run(browser, width, height):
         assert page.locator("meta[http-equiv=\"Content-Security-Policy\"]").count() == 1, file.name
         assert page.evaluate("""() => Array.from(document.querySelectorAll(\'a[target="_blank"]\')).every(a => a.relList.contains("noopener"))"""), file.name
         assert page.evaluate("document.querySelector('script[src=\"script.js\"]') !== null"), file.name
+        if page.locator("#site-nav").count():
+            expect(page.locator('#site-nav a[href="videolar.html"]')).to_have_count(1)
         if page.locator("footer").count():
             assert_social_links(".vb-footer-social")
+            expect(page.locator('.site-footer-v3 a[href="videolar.html"]')).to_have_count(1)
         # Light article headers must not retain the legacy dark overlay.
         cover = page.locator(".v28-article-hero")
         if cover.count():
@@ -62,6 +65,8 @@ def run(browser, width, height):
     expect(page.locator('[data-search-results] a[href="gubreleme.html"]')).to_be_visible()
     query.fill("KUTAHYA")
     expect(page.locator('[data-search-results] a[href="visne-profil-kutahya.html"]')).to_be_visible()
+    query.fill("video kutuphanesi")
+    expect(page.locator('[data-search-results] a[href="videolar.html"]')).to_be_visible()
     query.fill("Menemen")
     expect(page.locator("[data-search-more]")).to_be_visible()
     page.locator("[data-search-more]").click()
@@ -104,10 +109,38 @@ def run(browser, width, height):
     assert page.evaluate(r"""() => !performance.getEntriesByType('resource').some(e=>/https:\/\/(www\.)?(youtube|instagram|facebook|tiktok)\.com\//.test(e.name))"""), "Social embeds or tracking requests"
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
-    expect(page.locator(".site-footer-v3 a")).to_have_count(29)
+    expect(page.locator(".site-footer-v3 a")).to_have_count(30)
     expect(page.locator(".site-footer-v3 a[href=\"gizlilik.html\"]")).to_have_count(1)
     expect(page.locator("#rehberler .topic-card")).to_have_count(10)
     expect(page.locator("#site-nav a[href='visne-cesitleri.html']")).to_have_count(1)
+    expect(page.locator('.vb-video-home-link[href="videolar.html"]')).to_be_visible()
+    if width == 1440:
+        page.set_viewport_size({"width": 1101, "height": 800})
+        assert page.locator("#site-nav").evaluate("(el)=>el.getBoundingClientRect().right <= innerWidth + 1"), "Expanded header overflow at 1101px"
+        page.set_viewport_size({"width": width, "height": height})
+    page.locator(".vb-video-home-link").click()
+    expect(page).to_have_url(__import__("re").compile(r"/videolar\.html$"))
+    expect(page.locator('#site-nav a[href="videolar.html"]')).to_have_attribute("aria-current", "page")
+    expect(page.locator(".video-card")).to_have_count(1)
+    expect(page.locator(".whatsapp-fab")).to_be_hidden()
+    expect(page.locator(".back-to-top")).to_be_hidden()
+    expect(page.locator(".vb-footer-top")).to_have_count(1)
+    expect(page.locator("#winter-video-title")).to_have_text("Vişne Bahçesinde Kışın Yapmanız Gereken 3 Kontrol")
+    expect(page.locator(".video-watch")).to_have_attribute("href", "https://www.youtube.com/shorts/DkoWQ3H8mHA")
+    expect(page.locator(".video-watch")).to_have_attribute("rel", "noopener noreferrer")
+    video_cover = page.locator(".video-cover img")
+    page.wait_for_function("(el)=>el.complete&&el.naturalWidth===360&&el.naturalHeight===640", arg=video_cover.element_handle())
+    expect(page.locator(".video-related a")).to_have_count(3)
+    expect(page.locator("iframe,video,audio")).to_have_count(0)
+    assert page.evaluate("() => !performance.getEntriesByType('resource').some(e=>/(youtube|ytimg|googlevideo)\\.com/.test(e.name))"), "Third-party video resource loaded"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Video library overflow"
+    if width == 390:
+        page.set_viewport_size({"width": 320, "height": 720})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "320px video library overflow"
+        page.set_viewport_size({"width": width, "height": height})
+    for related in ("budama.html", "gubreleme.html", "haftalik-visne-bakim-programi.html"):
+        visit(related)
+        expect(page.locator('.vb-related-video[href="videolar.html#kis-bakimi"]')).to_have_count(1)
     visit("iletisim.html")
     assert_social_links(".vb-social-links")
     expect(page.locator("#producer-contact-form")).to_be_visible()
