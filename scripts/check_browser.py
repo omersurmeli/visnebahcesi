@@ -74,7 +74,8 @@ def run(browser, width, height):
         expect(page.locator("#site-nav")).to_have_class(__import__("re").compile(r"\bopen\b"))
         shortcut.click()
         expect(page.locator(".menu-button")).to_have_attribute("aria-expanded", "false")
-        page.wait_for_function("location.hash === '#site-search' && document.querySelector('#site-search').getBoundingClientRect().top >= 0 && document.querySelector('#site-search').getBoundingClientRect().top < 200")
+        expect(page).to_have_url(__import__("re").compile(r"#site-search$"))
+        page.wait_for_function("(el) => el.getBoundingClientRect().top >= 0 && el.getBoundingClientRect().top < 200", arg=page.locator("#site-search").element_handle())
         expect(page.locator("#site-search-input")).to_be_visible()
         if width == 390:
             page.set_viewport_size({"width": 320, "height": 720})
