@@ -103,3 +103,13 @@ footer:has(.site-footer-v3){flex-wrap:wrap;align-items:center}
 body.vb-footer-visible .whatsapp-fab,body.vb-footer-visible .back-to-top{display:none!important}
 .vb-footer-top{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;font:600 .85rem/1.3 var(--sans);cursor:pointer}
 .vb-footer-top:hover{background:#ffffff20}.vb-footer-top:focus-visible{outline:2px solid white;outline-offset:3px}
+
+/* Small, contextual links to the first-party video library. */
+.vb-video-home-link,.vb-related-video{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #cfdccd;border-radius:10px;padding:12px 15px;background:#eaf1e6;color:#294834;min-height:64px;line-height:1.35}
+.vb-video-home-link{margin-bottom:12px}
+.vb-video-home-link strong,.vb-related-video strong{display:block;font-size:.97rem}
+.vb-video-home-link small,.vb-related-video small{display:block;font-size:.8rem;margin-top:4px;color:#4b5d4e}
+.vb-related-video{margin:20px 0}
+.vb-video-home-link:hover,.vb-related-video:hover{border-color:var(--green);text-decoration:none;background:#e0ebdc}
+.vb-video-home-link:focus-visible,.vb-related-video:focus-visible{outline:3px solid var(--cherry);outline-offset:3px}
+@media(max-width:560px){.vb-video-home-link,.vb-related-video{padding:11px 12px}.vb-video-home-link small,.vb-related-video small{font-size:.76rem}}

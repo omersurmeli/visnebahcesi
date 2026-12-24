@@ -6,7 +6,13 @@ BASE="https://visnebahcesi.com"
 headers=("strict-transport-security","content-security-policy","x-frame-options","x-content-type-options","referrer-policy","permissions-policy")
 report={}
 social_urls = ["https://www.youtube.com/@visnebahcesitv","https://www.instagram.com/visnebahcesitv/","https://www.facebook.com/1445078068697876/","https://www.tiktok.com/@visnebahcesitv"]
-for path in ("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik.html","/iletisim.html"):
+# The push-triggered public monitor may start before Pages publishes a new release.
+# Check new release-specific paths only when the deploy workflow explicitly requests it.
+expect_video_library="--expect-video-library" in sys.argv
+paths=("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik.html","/iletisim.html")
+if expect_video_library:
+    paths+=("/videolar.html","/assets/video-kis-bakimi-DkoWQ3H8mHA.jpg")
+for path in paths:
     url=BASE+path
     try:
         with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"VisneBahcesi-Public-Healthcheck/1.0"}),timeout=15,context=ssl.create_default_context()) as r:
@@ -17,6 +23,12 @@ for path in ("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik
                 entry["meta_csp"]=b'http-equiv="Content-Security-Policy"' in data
             if path in ("/","/iletisim.html"):
                 entry["social_links_present"]=all(('href="'+url+'"').encode("utf-8") in data for url in social_urls)
+            if expect_video_library and path=="/":
+                entry["video_library_present"]=b'href="videolar.html"' in data
+            if expect_video_library and path=="/videolar.html":
+                entry["video_library_present"]=b'href="https://www.youtube.com/shorts/DkoWQ3H8mHA"' in data and b'src="assets/video-kis-bakimi-DkoWQ3H8mHA.jpg"' in data
+            if expect_video_library and path=="/assets/video-kis-bakimi-DkoWQ3H8mHA.jpg":
+                entry["video_library_present"]=r.headers.get("Content-Type","").startswith("image/jpeg") and data.startswith(b"\xff\xd8")
             if path=="/sitemap.xml":
                 entry["urls"]=len(ET.fromstring(data).findall(".//{*}loc"))
             report[path]=entry
@@ -60,7 +72,7 @@ def check_http_redirect():
 
 report["http_redirect"]=check_http_redirect()
 print(json.dumps(report,ensure_ascii=False,indent=2))
-ok=all(v.get("https") and v.get("status",200)==200 and v.get("social_links_present",True) for v in report.values())
+ok=all(v.get("https") and v.get("status",200)==200 and v.get("social_links_present",True) and v.get("video_library_present",True) for v in report.values())
 missing=[h for h in headers if not report.get("/",{}).get("headers",{}).get(h)]
 report["summary"]={"https_and_reachability_pass":ok,"missing_http_security_headers":missing,"html_csp_present":report.get("/",{}).get("meta_csp",False)}
 with open("live-audit.json","w",encoding="utf-8") as f:

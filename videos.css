@@ -1,0 +1,31 @@
+/* Video library: locally hosted covers and user-initiated external playback. */
+.video-library{max-width:1164px;margin:0 auto;padding:20px 28px 65px}
+.video-breadcrumb{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.87rem;margin-bottom:16px}
+.video-breadcrumb a{text-decoration:underline;text-underline-offset:3px}
+.video-library-intro{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 30px;background:#e9f0e5;border:1px solid #cfddcd;border-radius:var(--v28-radius)}
+.video-library-intro h1{font:700 clamp(2.1rem,4vw,3.45rem)/1.07 var(--serif);letter-spacing:-.025em;color:#243c2c;margin:0}
+.video-library-intro p:not(.eyebrow){color:#465b49;margin:12px 0 0;max-width:62ch}
+.video-channel-link{flex-shrink:0;white-space:normal}
+.video-list{margin:32px 0 0}.video-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.video-list-heading h2{font:700 clamp(1.4rem,2.5vw,1.9rem)/1.2 var(--serif);color:var(--green);margin:0}
+.video-list-heading p{color:var(--muted);font-size:.9rem;margin:0;flex-shrink:0}
+.video-card{display:grid;grid-template-columns:minmax(160px,200px) minmax(0,1fr);grid-template-areas:"cover details" "cover guides";gap:16px 26px;align-items:start;padding:22px;border:1px solid var(--line);border-radius:var(--v28-radius);background:#fff;box-shadow:var(--v28-shadow);scroll-margin-top:96px}
+.video-cover{grid-area:cover;margin:0;overflow:hidden;border-radius:12px;background:#173a2c;align-self:center}
+.video-cover img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain}
+.video-details{grid-area:details;min-width:0}
+.video-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;color:var(--muted);font-size:.82rem}
+.video-meta span:first-child{padding:3px 8px;color:var(--green);background:#eaf1e6;border-radius:5px;font-weight:700}
+.video-details h3{font:700 clamp(1.5rem,2.8vw,2.2rem)/1.2 var(--serif);color:var(--ink);margin:0 0 8px;overflow-wrap:anywhere}
+.video-details time{color:var(--muted);font-size:.85rem}.video-details>p:not(.video-meta){margin:10px 0 14px;color:#4c5d4e}
+.video-watch{min-height:48px}
+.video-related{grid-area:guides;min-width:0;padding-top:14px;border-top:1px solid var(--line)}
+.video-related h4{font:700 1rem/1.35 var(--sans);color:var(--green);margin:0 0 7px}
+.video-related ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:0;padding:0;list-style:none}
+.video-related a{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#f8faf6;color:var(--green);font-size:.86rem;font-weight:650;line-height:1.35}
+.video-related a:hover{border-color:var(--green);text-decoration:underline}
+.video-privacy-note{margin:20px 0 0;color:var(--muted);font-size:.82rem}
+.video-library a:focus-visible{outline:3px solid var(--cherry);outline-offset:3px}
+@media(max-width:850px){.video-library{padding:16px 20px 50px}.video-library-intro{padding:22px;align-items:start;flex-direction:column;gap:16px}.video-card{grid-template-columns:minmax(136px,180px) minmax(0,1fr);padding:18px;gap:14px 18px}.video-related ul{grid-template-columns:1fr}}
+@media(max-width:560px){.video-library{padding-inline:16px}.video-library-intro{padding:17px}.video-library-intro h1{font-size:2rem}.video-library-intro p:not(.eyebrow){font-size:.92rem}.video-channel-link{width:100%}.video-list{margin-top:22px}.video-card{grid-template-columns:minmax(80px,105px) minmax(0,1fr);grid-template-areas:"cover details" "guides guides";padding:13px;gap:14px 12px}.video-cover{align-self:start;border-radius:8px}.video-details h3{font-size:1.22rem}.video-meta{font-size:.73rem;line-height:1.3;gap:4px}.video-details time{font-size:.78rem}.video-details>p:not(.video-meta){font-size:.83rem;line-height:1.45;margin:8px 0 10px}.video-watch{width:100%;padding:8px;font-size:.83rem;gap:5px}.video-card{scroll-margin-top:82px}}
+@media(max-width:340px){.video-card{grid-template-columns:74px minmax(0,1fr);gap:10px}.video-details h3{font-size:1.08rem}.video-meta span:first-child{padding:2px 5px}}
+@media print{.video-channel-link,.video-watch{display:none}.video-library{padding:0}.video-card{box-shadow:none;break-inside:avoid}}
