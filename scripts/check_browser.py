@@ -84,6 +84,10 @@ def run(browser, width, height):
             page.set_viewport_size({"width": width, "height": height})
     else:
         expect(page.locator(".home-search-shortcut")).to_be_hidden()
+    expect(page.locator(".whatsapp-fab")).to_be_hidden()
+    expect(page.locator(".back-to-top")).to_be_hidden()
+    expect(page.locator('.today-actions a[href="iletisim.html"]')).to_be_visible()
+    expect(page.locator('.home-footer-actions a[href="#anasayfa"]')).to_have_count(1)
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
     expect(page.locator(".site-footer-v3 a")).to_have_count(29)

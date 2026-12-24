@@ -1,9 +1,15 @@
 /* Home page: the key producer tasks are prominent on every screen. */
 .site-header .home-header-actions{display:none}
+/* On the home page, keep contact and return-to-top actions in the content
+   instead of placing floating controls over search results and cards. */
+body:has(#anasayfa) .whatsapp-fab,body:has(#anasayfa) .back-to-top{display:none}
+.home-footer-actions{display:flex;flex:1 0 100%;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin:14px 0}
+.home-footer-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 14px;border:1px solid currentColor;border-radius:9px;font-weight:650;font-size:.88rem}
+.home-footer-actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #anasayfa #site-search,#anasayfa #bugun-bahcede,#anasayfa #hava-durumu{scroll-margin-top:92px}
 #anasayfa .hero{align-items:stretch}
 #anasayfa .hero-copy{padding-top:28px;padding-bottom:24px}
-#anasayfa .hero h1{max-width:14ch}
+#anasayfa .hero h1{max-width:100%}
 #anasayfa .hero-text{max-width:55ch}
 #anasayfa .hero-visual.hero-photo{min-height:390px}
 #anasayfa .hero-visual.hero-photo::after{display:none}
