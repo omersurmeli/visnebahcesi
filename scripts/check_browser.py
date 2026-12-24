@@ -45,6 +45,21 @@ def run(browser, width, height):
     page.wait_for_function("(el) => el.complete && el.naturalWidth > 0", arg=hero.element_handle())
     assert hero.evaluate("(el) => /visne-bahcesi-hero-(400|800|1200)\\.webp$/.test(el.currentSrc)"), "Responsive hero image not selected"
     assert page.evaluate("!performance.getEntriesByType('resource').some(e => e.name.includes('visne-bahcesi-hero.png'))"), "Legacy full-size hero requested"
+    expect(page.locator("[data-search-controls]")).to_be_visible()
+    query = page.locator("#site-search-input")
+    query.fill("gubreleme")
+    expect(page.locator('[data-search-results] a[href="gubreleme.html"]')).to_be_visible()
+    query.fill("KUTAHYA")
+    expect(page.locator('[data-search-results] a[href="visne-profil-kutahya.html"]')).to_be_visible()
+    query.fill("Menemen")
+    expect(page.locator("[data-search-more]")).to_be_visible()
+    page.locator("[data-search-more]").click()
+    assert page.locator("[data-search-results] a").count() >= 11
+    query.fill("<script>never-execute</script>")
+    expect(page.locator("[data-search-status]")).to_contain_text("Sonuç bulunamadı")
+    page.locator("[data-search-clear]").click()
+    expect(query).to_have_value("")
+    expect(page.locator("[data-search-results]")).to_be_hidden()
     expect(page.locator(".home-quick-links a")).to_have_count(6)
     expect(page.locator(".v3-daily-grid > section")).to_have_count(2)
     expect(page.locator(".site-footer-v3 a")).to_have_count(29)
@@ -52,6 +67,8 @@ def run(browser, width, height):
     expect(page.locator("#rehberler .topic-card")).to_have_count(10)
     expect(page.locator("#site-nav a[href='visne-cesitleri.html']")).to_have_count(1)
     visit("arastirma-merkezi.html")
+    page.locator('[data-search-query="budama"]').click()
+    expect(page.locator('[data-search-results] a[href="budama.html"]')).to_be_visible()
     expect(page.locator(".research-category")).to_have_count(10)
     expect(page.locator(".research-category .research-topic")).to_have_count(31)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Research category overflow"
@@ -240,3 +257,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
+

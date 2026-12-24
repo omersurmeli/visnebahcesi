@@ -2,6 +2,7 @@
 """Stage only public website files, never the source repository or server code."""
 import shutil
 from harden_public import harden_directory
+from build_search_index import write_index
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,9 +22,11 @@ for file in assets.rglob("*"):
         target = OUT / file.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(file, target)
+write_index(ROOT, OUT / "site-search-index.js")
 harden_directory(OUT)
 (OUT / ".nojekyll").touch()
 assert (OUT / "index.html").is_file()
 assert not (OUT / "supabase").exists()
 assert not (OUT / ".git").exists()
 print("Public package:", len(list(OUT.glob("*.html"))), "HTML pages")
+
