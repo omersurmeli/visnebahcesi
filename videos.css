@@ -33,3 +33,6 @@
 /* Keep related guide and watch targets unobstructed on this library page.
    Contact stays in the navigation and the footer retains its return action. */
 .video-page .whatsapp-fab,.video-page .back-to-top{display:none!important}
+
+/* Newly detected uploads use an honest, cover-free card until an image is curated. */
+.video-card+.video-card{margin-top:16px}.video-card-auto{grid-template-columns:minmax(0,1fr);grid-template-areas:"details" "guides"}.video-card-auto .video-watch{margin-top:12px}.video-card-auto .video-details h3{font-size:clamp(1.25rem,2.5vw,1.9rem)}

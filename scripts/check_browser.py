@@ -121,16 +121,21 @@ def run(browser, width, height):
     page.locator(".vb-video-home-link").click()
     expect(page).to_have_url(__import__("re").compile(r"/videolar\.html$"))
     expect(page.locator('#site-nav a[href="videolar.html"]')).to_have_attribute("aria-current", "page")
-    expect(page.locator(".video-card")).to_have_count(1)
+    cards = page.locator(".video-card[data-video-id]")
+    assert cards.count() >= 1
+    assert cards.evaluate_all("els=>new Set(els.map(e=>e.dataset.videoId)).size===els.length"), "Duplicate video IDs"
+    assert page.locator("[data-video-count]").inner_text() == f"{cards.count()} video"
+    assert page.evaluate("""() => JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).mainEntity.numberOfItems === document.querySelectorAll(".video-card[data-video-id]").length"""), "Video structured data count mismatch"
     expect(page.locator(".whatsapp-fab")).to_be_hidden()
     expect(page.locator(".back-to-top")).to_be_hidden()
     expect(page.locator(".vb-footer-top")).to_have_count(1)
     expect(page.locator("#winter-video-title")).to_have_text("Vişne Bahçesinde Kışın Yapmanız Gereken 3 Kontrol")
-    expect(page.locator(".video-watch")).to_have_attribute("href", "https://www.youtube.com/shorts/DkoWQ3H8mHA")
-    expect(page.locator(".video-watch")).to_have_attribute("rel", "noopener noreferrer")
+    expect(page.locator("#kis-bakimi .video-watch")).to_have_attribute("href", "https://www.youtube.com/shorts/DkoWQ3H8mHA")
+    for watch in page.locator(".video-watch").all():
+        expect(watch).to_have_attribute("rel", "noopener noreferrer")
     video_cover = page.locator(".video-cover img")
     page.wait_for_function("(el)=>el.complete&&el.naturalWidth===360&&el.naturalHeight===640", arg=video_cover.element_handle())
-    expect(page.locator(".video-related a")).to_have_count(3)
+    expect(page.locator("#kis-bakimi .video-related a")).to_have_count(3)
     expect(page.locator("iframe,video,audio")).to_have_count(0)
     assert page.evaluate("() => !performance.getEntriesByType('resource').some(e=>/(youtube|ytimg|googlevideo)\\.com/.test(e.name))"), "Third-party video resource loaded"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), "Video library overflow"
