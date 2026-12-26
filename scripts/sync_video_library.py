@@ -51,8 +51,13 @@ def parse_feed(data, now=None):
     if len(data) > MAX_BYTES or b"<!DOCTYPE" in data.upper() or b"<!ENTITY" in data.upper():
         raise ValueError("invalid XML")
     root = ET.fromstring(data)
-    if root.tag != "{"+NS["a"]+"}feed" or root.findtext("yt:channelId", namespaces=NS) != CHANNEL:
-        raise ValueError("unexpected channel feed")
+    # YouTube may omit the UC prefix on the feed-level channel identifier.
+    # Accept only exact representations of the configured channel; entries must
+    # still carry the full channel ID to prevent publishing another channel.
+    root_channel = root.findtext("yt:channelId", namespaces=NS)
+    if root.tag != "{"+NS["a"]+"}feed" or root_channel not in (CHANNEL, CHANNEL[2:]):
+        safe_id = root_channel if root_channel and re.fullmatch(r"[A-Za-z0-9_-]{1,32}", root_channel) else "missing/invalid"
+        raise ValueError("unexpected channel feed (channelId: " + safe_id + ")")
     now = now or datetime.now(timezone.utc)
     seen, items = set(), []
     entries = root.findall("a:entry", NS)
