@@ -23,6 +23,12 @@ class VideoSyncTests(unittest.TestCase):
         self.assertEqual({x["id"] for x in items},{"abcDEF12345","00000000000"})
         self.assertEqual(items[0]["date"],"2026-12-25")
         self.assertIn(("Budama ve terbiye","budama.html"),guides("Vişne budaması"))
+    def test_feed_level_short_channel_id(self):
+        self.assertEqual(len(parse_feed(feed(entry(),channel=CHANNEL[2:]),NOW)),1)
+        with self.assertRaises(ValueError):
+            parse_feed(feed(entry(channel=CHANNEL[2:]),channel=CHANNEL[2:]),NOW)
+        with self.assertRaises(ValueError):
+            parse_feed(feed(entry(),channel=CHANNEL[2:]+"x"),NOW)
     def test_invalid_channels_ids_and_duplicate(self):
         for data in (feed(entry(channel="wrong")),feed(entry(),channel="wrong"),feed(entry("bad")),feed(entry(),entry()),b'<!DOCTYPE feed [<!ENTITY x "bad">]><feed/>'):
             with self.subTest(data=data),self.assertRaises((ValueError,ET.ParseError)):
