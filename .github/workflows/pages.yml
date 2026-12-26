@@ -4,9 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *' # 08:23 Türkiye time; GitHub may delay scheduled runs.
 
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -26,19 +28,56 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Video kütüphanesi birim testleri
+        run: python3 scripts/test_video_sync.py
+      - name: Herkese açık video akışını güncelle
+        id: videos
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if python3 scripts/sync_video_library.py; then
+            echo "feed_available=true" >> "$GITHUB_OUTPUT"
+          else
+            git restore -- videolar.html sitemap.xml
+            echo "feed_available=false" >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --quiet -- videolar.html sitemap.xml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Planlı akış erişimini doğrula
+        if: github.event_name == 'schedule' && steps.videos.outputs.feed_available != 'true'
+        run: |
+          echo "::error::YouTube yayın akışı alınamadı; mevcut site korunuyor."
+          exit 1
       - name: SEO bütünlük kontrolü
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: python3 scripts/check_seo.py
       - name: Yalnız yayın dosyalarını hazırla
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: python3 scripts/build_public.py
       - name: Yayın paketi güvenlik denetimi
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: python3 scripts/check_security.py
       - name: Chromium test ortamı
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: |
           python3 -m pip install playwright==1.56.0
           python3 -m playwright install --with-deps chromium
       - name: Yayından önce tarayıcı kontrolü
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: python3 scripts/check_browser.py
+      - name: Doğrulanan video listesini kaydet
+        if: steps.videos.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- videolar.html sitemap.xml
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Herkese açık video kütüphanesini güncelle'
+          gh auth setup-git
+          git push origin HEAD:main
       - name: Alan adı DNS kontrolü
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: |
           echo "Kök alan adı A kayıtları"
           dig +short visnebahcesi.com A
@@ -56,15 +95,18 @@ jobs:
           echo "DNSSEC DS kaydı"
           dig +short visnebahcesi.com DS
       - name: Pages yapılandırması
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         uses: actions/configure-pages@v5
         with:
           enablement: true
       - name: Site dosyalarını paketle
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
       - name: Yayın paketinin API üzerinden erişimini doğrula
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -80,12 +122,14 @@ jobs:
           echo "::error::Yayın paketi GitHub API üzerinden doğrulanamadı."
           exit 1
       - name: Yayınla
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
       - name: Canlı HTTPS ve SEO erişim kontrolü
+        if: github.event_name != 'schedule' || steps.videos.outputs.changed == 'true'
         run: python3 scripts/check_live.py --expect-video-library
       - name: Canlı denetim raporu
         if: always()

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Low-volume post-deployment HTTPS, headers and public SEO reachability check."""
-import ssl, urllib.request, urllib.error, json, time, sys, xml.etree.ElementTree as ET
+import ssl, urllib.request, urllib.error, json, time, sys, re, xml.etree.ElementTree as ET
+from pathlib import Path
 from urllib.parse import urlparse, urljoin
 BASE="https://visnebahcesi.com"
 headers=("strict-transport-security","content-security-policy","x-frame-options","x-content-type-options","referrer-policy","permissions-policy")
@@ -9,6 +10,7 @@ social_urls = ["https://www.youtube.com/@visnebahcesitv","https://www.instagram.
 # The push-triggered public monitor may start before Pages publishes a new release.
 # Check new release-specific paths only when the deploy workflow explicitly requests it.
 expect_video_library="--expect-video-library" in sys.argv
+expected_video_ids=set(re.findall(r'data-video-id="([A-Za-z0-9_-]{11})"', (Path(__file__).resolve().parents[1]/"videolar.html").read_text(encoding="utf-8"))) if expect_video_library else set()
 paths=("/","/robots.txt","/sitemap.xml","/visne-cesitleri.html","/gizlilik.html","/iletisim.html")
 if expect_video_library:
     paths+=("/videolar.html","/assets/video-kis-bakimi-DkoWQ3H8mHA.jpg")
@@ -26,7 +28,8 @@ for path in paths:
             if expect_video_library and path=="/":
                 entry["video_library_present"]=b'href="videolar.html"' in data
             if expect_video_library and path=="/videolar.html":
-                entry["video_library_present"]=b'href="https://www.youtube.com/shorts/DkoWQ3H8mHA"' in data and b'src="assets/video-kis-bakimi-DkoWQ3H8mHA.jpg"' in data
+                entry["video_library_present"]=b'href="https://www.youtube.com/shorts/DkoWQ3H8mHA"' in data and b'src="assets/video-kis-bakimi-DkoWQ3H8mHA.jpg"' in data and set(re.findall(rb'data-video-id="([A-Za-z0-9_-]{11})"',data)) == {v.encode() for v in expected_video_ids}
+                entry["video_count"]=len(expected_video_ids)
             if expect_video_library and path=="/assets/video-kis-bakimi-DkoWQ3H8mHA.jpg":
                 entry["video_library_present"]=r.headers.get("Content-Type","").startswith("image/jpeg") and data.startswith(b"\xff\xd8")
             if path=="/sitemap.xml":
